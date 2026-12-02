@@ -52,13 +52,18 @@ export function validateFields(name,fields){
  });return [...new Set(errors)];
 }
 function parseDate(v,format){
- const p=String(v).split('-').map(Number);if(p.length!==3)return false;
+ const p=String(v).trim().split(/[-/]/).map(Number);if(p.length!==3)return false;
  const [y,m,d]=format==='YYYY-MM-DD'?p:[p[2],p[1],p[0]];const dt=new Date(Date.UTC(y,m-1,d));
  return dt.getUTCFullYear()===y&&dt.getUTCMonth()===m-1&&dt.getUTCDate()===d;
 }
+export function parseIndonesianNumber(v){
+ const text=String(v).trim();
+ if(!/^[+-]?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?$/.test(text))return NaN;
+ return Number(text.replace(/\./g,'').replace(',','.'));
+}
 function isTyped(v,f){
  if(f.type==='integer')return /^[+-]?\d+$/.test(String(v).trim());
- if(f.type==='decimal')return /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(String(v).trim());
+ if(f.type==='decimal')return Number.isFinite(parseIndonesianNumber(v));
  if(f.type==='date')return parseDate(v,f.format||'DD-MM-YYYY');
  if(f.type==='boolean')return /^(true|false|ya|tidak|0|1)$/i.test(String(v));return true;
 }
@@ -79,17 +84,18 @@ export function examine(input,ref){
   if(must){required++;if(!empty(v))filled++;else if(idx>=0)add(r.row,f.name,v,f.required==='conditional'?`Wajib diisi karena ${conditionsOf(f).map(c=>`${c.field} = ${c.value}`).join(' DAN ')}`:'Wajib diisi');}
   if(idx<0||empty(v))return;
   if(!isTyped(v,f))add(r.row,f.name,v,`Harus berupa ${types[f.type]?.toLowerCase()||'tipe yang ditentukan'}${f.type==='date'?` (${f.format||'DD-MM-YYYY'})`:''}`);
-  if(['integer','decimal'].includes(f.type)&&Number(v)===0&&!f.zero)add(r.row,f.name,v,'Nilai nol tidak diizinkan');
+  const numeric=f.type==='decimal'?parseIndonesianNumber(v):Number(v);
+  if(['integer','decimal'].includes(f.type)&&numeric===0&&!f.zero)add(r.row,f.name,v,'Nilai nol tidak diizinkan');
   if(['integer','decimal'].includes(f.type)&&isTyped(v,f)){
-   if(!empty(f.min)&&Number(v)<Number(f.min))add(r.row,f.name,v,`Nilai minimum ${f.min}`);
-   if(!empty(f.max)&&Number(v)>Number(f.max))add(r.row,f.name,v,`Nilai maksimum ${f.max}`);
+   if(!empty(f.min)&&numeric<Number(f.min))add(r.row,f.name,v,`Nilai minimum ${f.min}`);
+   if(!empty(f.max)&&numeric>Number(f.max))add(r.row,f.name,v,`Nilai maksimum ${f.max}`);
   }
   if(f.values?.length&&!f.values.includes(String(v)))add(r.row,f.name,v,`Nilai yang diizinkan: ${f.values.join(', ')}`);
   if(uniqueSets[f.name]?.has(r.row))add(r.row,f.name,v,'Nilai duplikat; harus unik');
  }));
  return {total:input.rows.length,bad:badRows.size,good:input.rows.length-badRows.size,required,filled,findings,pending};
 }
-export function rulesText(f){return [f.required==='conditional'?`Wajib jika ${conditionsOf(f).map(c=>`${c.field} = ${c.value}`).join(' DAN ')}`:'',!f.zero&&['integer','decimal'].includes(f.type)?'Nol tidak diizinkan':'',f.values?.length?`Nilai: ${f.values.join(', ')}`:'',!empty(f.min)?`Min. ${f.min}`:'',!empty(f.max)?`Maks. ${f.max}`:'',f.unique?'Unik':'',f.type==='date'?f.format:''].filter(Boolean).join(' · ')||'—';}
+export function rulesText(f){return [f.required==='conditional'?`Wajib jika ${conditionsOf(f).map(c=>`${c.field} = ${c.value}`).join(' DAN ')}`:'',!f.zero&&['integer','decimal'].includes(f.type)?'Nol tidak diizinkan':'',f.values?.length?`Nilai: ${f.values.join(', ')}`:'',!empty(f.min)?`Min. ${f.min}`:'',!empty(f.max)?`Maks. ${f.max}`:'',f.unique?'Unik':'',f.type==='decimal'?'Format Indonesia (contoh 1.234,5)':f.type==='date'?`${f.format||'DD-MM-YYYY'} atau ${(f.format||'DD-MM-YYYY').replaceAll('-','/')}`:''].filter(Boolean).join(' · ')||'—';}
 export function canAccess(exam,uid){return exam.owner===uid||exam.share==='all'||exam.share==='selected'&&exam.recipients.includes(uid);}
 export function identity(exam){return JSON.stringify([exam.ref.id,exam.input.sheet,exam.input.header,exam.input.headers,exam.input.rows]);}
 export function groupExams(exams){const groups=new Map();[...exams].sort((a,b)=>b.end.localeCompare(a.end)).forEach(e=>{const key=identity(e);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(e);});return [...groups.values()];}

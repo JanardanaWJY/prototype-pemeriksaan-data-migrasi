@@ -1,8 +1,9 @@
 import {referenceSheets,workbookBlob} from './files.js';
 
-// Template unduhan menggunakan struktur yang sama dengan impor dan ekspor acuan.
-// Kondisi untuk satu field target ditulis satu per baris dan selalu digabungkan dengan AND.
-const templateReference={
+// Template kosong dan contoh memakai struktur impor yang sama.
+// Kondisi untuk satu field target ditulis satu per baris dan otomatis digabungkan dengan AND.
+const emptyReference={name:'',description:'',fields:[]};
+const exampleReference={
  name:'Contoh Acuan Aset',
  description:'Ganti identitas dan contoh field sesuai kebutuhan pemeriksaan.',
  fields:[
@@ -16,4 +17,5 @@ const templateReference={
  ]
 };
 
-export function templateAcuanFinalBlob(){return workbookBlob(referenceSheets(templateReference));}
+export function templateAcuanFinalBlob(){return workbookBlob(referenceSheets(emptyReference));}
+export function contohAcuanFinalBlob(){return workbookBlob(referenceSheets(exampleReference));}

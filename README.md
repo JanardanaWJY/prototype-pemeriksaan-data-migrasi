@@ -38,12 +38,12 @@ Tombol **Panduan demo** menyediakan langkah singkat dan reset data. Akun awal: `
 - Pratinjau file dan versi acuan pemeriksaan pada halaman terpisah.
 - Pengaturan Privat / Pengguna tertentu / Semua pengguna sistem.
 - Pemeriksaan baru berdasarkan riwayat, dengan empat pilihan input.
-- Template acuan XLSX, data contoh XLSX, laporan XLSX, BA PDF dan DOCX yang langsung diunduh.
+- Template acuan kosong XLSX, contoh acuan fiktif XLSX, data contoh XLSX, laporan XLSX, BA PDF/DOCX, serta export TXT individual dan bulk.
 - Akun pengguna, nonaktif/aktif, reset password demo, dan halaman masuk.
 
 ## Perhitungan dan batas prototipe
 
-Aturan yang dijalankan: keberadaan kolom, wajib isi, tipe data, nol, batas angka, daftar nilai, keunikan satu field, serta wajib isi bersyarat berdasarkan satu atau lebih field penentu. Seluruh kondisi untuk satu field target selalu dihubungkan dengan AND, sehingga kewajiban berlaku hanya jika semuanya terpenuhi. Template Excel menempatkan rinciannya pada sheet **Kondisi Bersyarat**. Nama kolom dicocokkan secara tepat setelah spasi awal/akhir dihapus. Nilai daftar bersifat case-sensitive. Angka desimal menggunakan titik. Tanggal mengikuti format pada acuan.
+Aturan yang dijalankan: keberadaan kolom, wajib isi, tipe data, nol, batas angka, daftar nilai, keunikan satu field, serta wajib isi bersyarat berdasarkan satu atau lebih field penentu. Seluruh kondisi untuk satu field target otomatis dihubungkan dengan AND, sehingga kewajiban berlaku hanya jika semuanya terpenuhi. Template Excel menempatkan rinciannya pada sheet **Kondisi Bersyarat** dengan tiga kolom: Field Target, Field Penentu, dan Nilai Kondisi. Nama kolom dicocokkan secara tepat setelah spasi awal/akhir dihapus. Nilai daftar bersifat case-sensitive. Boolean menerima Ya/Tidak, True/False, dan 0/1. Desimal menggunakan format Indonesia, sedangkan tanggal menerima pemisah `-` atau `/` sesuai urutan format pada acuan.
 
 Baris bermasalah dihitung sekali meskipun mempunyai beberapa temuan. Angka kelengkapan adalah sel wajib terisi / sel yang diketahui wajib. Nol tetap terisi. Saat salah satu field penentu kosong atau tidak valid, kewajiban bersyarat belum dimasukkan ke penyebut dan dicatat sebagai kondisi belum dapat dinilai. Baris tersebut perlu diperbaiki. Kolom tambahan dicatat sebagai temuan tingkat kolom, bukan temuan tiap baris.
 
@@ -53,7 +53,7 @@ Ini frontend untuk demonstrasi, **belum sistem produksi**. Akun, akses, dan peny
 
 Pembaca XLSX mendukung nilai sel, shared strings, inline strings, string formula, serta tanggal Excel umum. Formula menggunakan nilai cache yang tersimpan oleh Excel; prototipe tidak menghitung ulang formula. Format tanggal 1904, macro, file terenkripsi, dan formula tanpa cache bukan sasaran demo. Unggahan dibatasi 50 MB. Baris data yang seluruhnya kosong diabaikan; nomor baris asli dipertahankan. Agar riwayat file besar tidak melampaui kapasitas localStorage, salinan base64 file tidak disimpan; unduhan direkonstruksi dari workbook yang telah dibaca.
 
-Durasi pemeriksaan baru merupakan simulasi browser yang mengikuti jumlah baris dan aturan aktif, dengan batas 3–30 detik; angka tersebut bukan tolok ukur performa backend. Durasi historis pada contoh merupakan data ilustrasi. BA adalah contoh dokumen yang mengambil ringkasan hasil dan identitas pemeriksa; file BA tidak disimpan dalam riwayat aplikasi. PDF memakai font Latin standar.
+Durasi pemeriksaan baru merupakan simulasi browser yang mengikuti jumlah baris dan aturan aktif, dengan batas 3–30 detik; angka tersebut bukan tolok ukur performa backend. Durasi historis pada contoh merupakan data ilustrasi. BA dibuat setelah pemeriksaan selesai dan memuat ringkasan, kesimpulan, pengesahan, serta lampiran temuan; file BA tidak disimpan dalam riwayat aplikasi. Export TXT tersedia per pemeriksaan atau secara bulk dalam ZIP berisi `manifest.txt` dan satu TXT untuk setiap pemeriksaan. Export mengikuti hak akses pengguna dan bukan pengganti backup database manual.
 
 ## Pengujian
 
