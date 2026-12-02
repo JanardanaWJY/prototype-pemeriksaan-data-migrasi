@@ -1,6 +1,6 @@
-import {clone,empty,types,sampleFields,sampleBook,inputFromBook,prototypeDurationMs,validateFields,examine,rulesText,conditionsOf,canAccess,groupExams,seed} from './engine.js';
-import {download,readWorkbook,workbookBlob,fieldsFromBook,referenceSheets,createBA,examinationTextBlob,bulkExaminationsBlob} from './files.js';
-import {templateAcuanFinalBlob,contohAcuanFinalBlob} from './template-acuan-final.js';
+import {clone,empty,types,sampleFields,sampleBook,inputFromBook,prototypeDurationMs,validateFields,examine,rulesText,conditionsOf,canAccess,groupExams,seed} from './engine.js?v=20261202-2';
+import {download,readWorkbook,workbookBlob,fieldsFromBook,referenceSheets,createBA,examinationTextBlob,bulkExaminationsBlob} from './files.js?v=20261202-2';
+import {templateAcuanFinalBlob,contohAcuanFinalBlob} from './template-acuan-final.js?v=20261202-2';
 const $=s=>document.querySelector(s),KEY='pemeriksaan-prototype-v3';
 let db;try{db=JSON.parse(localStorage.getItem(KEY))||seed();}catch{db=seed();}
 let uid=sessionStorage.getItem('demo-user')??'rina',ui={},draft=null,setup=null,dialogAction=null,timer=null,progress=0,runStart=0,runTarget=0;

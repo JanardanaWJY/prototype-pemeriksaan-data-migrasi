@@ -1,4 +1,4 @@
-import {referenceSheets,workbookBlob} from './files.js';
+import {referenceSheets,workbookBlob} from './files.js?v=20261202-2';
 
 // Template kosong dan contoh memakai struktur impor yang sama.
 // Kondisi untuk satu field target ditulis satu per baris dan otomatis digabungkan dengan AND.
